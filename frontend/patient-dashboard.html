@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Patient Dashboard — Manage your medical records, consents, and health data.">
+  <title>HealthBridge — Patient Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Mobile Menu Button -->
+  <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
+
+  <div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">🏥</div>
+        <div class="sidebar-logo-text">
+          HealthBridge
+          <span>Patient Portal</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-item active" data-tab="tab-overview" onclick="switchTab(this)">
+          <span class="nav-icon">📊</span> Overview
+        </div>
+        <div class="nav-item" data-tab="tab-profile" onclick="switchTab(this)">
+          <span class="nav-icon">👤</span> My Profile
+        </div>
+        <div class="nav-item" data-tab="tab-records" onclick="switchTab(this)">
+          <span class="nav-icon">📁</span> Medical Records
+        </div>
+        <div class="nav-item" data-tab="tab-consent" onclick="switchTab(this)">
+          <span class="nav-icon">🔐</span> Consent Management
+        </div>
+        <div class="nav-item" data-tab="tab-notifications" onclick="switchTab(this)" style="position:relative;">
+          <span class="nav-icon">🔔</span> Notifications
+          <span class="notification-badge" id="notification-badge" style="display:none;position:static;margin-left:auto;">0</span>
+        </div>
+        <div class="nav-item" data-tab="tab-health" onclick="switchTab(this)">
+          <span class="nav-icon">💡</span> Health Tips
+        </div>
+        <div class="nav-item" data-tab="tab-audit" onclick="switchTab(this)">
+          <span class="nav-icon">📋</span> Audit Log
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar" id="user-avatar">?</div>
+          <div>
+            <div class="user-name" id="user-name">Loading...</div>
+            <div class="user-role" id="user-role">Patient</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm btn-block mt-md" onclick="logout()">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- ==================== OVERVIEW TAB ==================== -->
+      <div class="tab-content active" id="tab-overview">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Welcome back!</h1>
+            <p class="page-subtitle">Here's a summary of your health data.</p>
+          </div>
+        </div>
+
+        <div class="card-grid stagger" id="overview-stats">
+          <div class="stat-card">
+            <div class="stat-icon blue">📁</div>
+            <div>
+              <div class="stat-value" id="stat-records">—</div>
+              <div class="stat-label">Medical Records</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green">🔐</div>
+            <div>
+              <div class="stat-value" id="stat-consents">—</div>
+              <div class="stat-label">Active Consents</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon orange">🔔</div>
+            <div>
+              <div class="stat-value" id="stat-notifications">—</div>
+              <div class="stat-label">Unread Notifications</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Recent Activity</h3>
+          </div>
+          <div id="recent-activity">
+            <div class="loading-overlay"><div class="spinner"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PROFILE TAB ==================== -->
+      <div class="tab-content" id="tab-profile">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">My Profile</h1>
+            <p class="page-subtitle">Your FHIR-compliant patient profile</p>
+          </div>
+        </div>
+
+        <div class="card-grid">
+          <!-- Profile Form -->
+          <div class="card" style="grid-column: 1 / -1;">
+            <div class="card-header">
+              <h3 class="card-title">Patient Information</h3>
+              <button class="btn btn-primary btn-sm" onclick="saveProfile()">Save Changes</button>
+            </div>
+
+            <form id="profile-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="profile-given-name">First Name</label>
+                  <input class="form-input" type="text" id="profile-given-name" placeholder="First name">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="profile-family-name">Last Name</label>
+                  <input class="form-input" type="text" id="profile-family-name" placeholder="Last name">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="profile-gender">Gender</label>
+                  <select class="form-select" id="profile-gender">
+                    <option value="">Select gender</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="profile-dob">Date of Birth</label>
+                  <input class="form-input" type="date" id="profile-dob">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="profile-blood">Blood Group</label>
+                  <select class="form-select" id="profile-blood">
+                    <option value="">Select blood group</option>
+                    <option value="A+">A+</option><option value="A-">A-</option>
+                    <option value="B+">B+</option><option value="B-">B-</option>
+                    <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                    <option value="O+">O+</option><option value="O-">O-</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="profile-phone">Phone</label>
+                  <input class="form-input" type="tel" id="profile-phone" placeholder="Phone number">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="profile-address">Address</label>
+                <input class="form-input" type="text" id="profile-address" placeholder="Street address, City, State">
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- FHIR JSON View -->
+        <div class="card mt-lg">
+          <div class="card-header">
+            <h3 class="card-title">FHIR JSON Representation</h3>
+            <span class="badge badge-info">FHIR R4</span>
+          </div>
+          <pre class="fhir-json" id="fhir-json-display">Loading...</pre>
+        </div>
+      </div>
+
+      <!-- ==================== RECORDS TAB ==================== -->
+      <div class="tab-content" id="tab-records">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Medical Records</h1>
+            <p class="page-subtitle">Upload and manage your medical documents</p>
+          </div>
+          <button class="btn btn-primary" onclick="openUploadModal()">+ Upload Record</button>
+        </div>
+
+        <div id="records-list">
+          <div class="loading-overlay"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+      <!-- ==================== CONSENT TAB ==================== -->
+      <div class="tab-content" id="tab-consent">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Consent Management</h1>
+            <p class="page-subtitle">Control who can access your medical data</p>
+          </div>
+          <button class="btn btn-primary" onclick="openConsentModal()">+ Grant Consent</button>
+        </div>
+
+        <div id="consents-list">
+          <div class="loading-overlay"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+      <!-- ==================== NOTIFICATIONS TAB ==================== -->
+      <div class="tab-content" id="tab-notifications">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Notifications</h1>
+            <p class="page-subtitle">Stay updated on access requests and events</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="markAllRead()">Mark All Read</button>
+        </div>
+
+        <div class="card">
+          <div id="notifications-list" class="stagger">
+            <div class="loading-overlay"><div class="spinner"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== HEALTH TIPS TAB ==================== -->
+      <div class="tab-content" id="tab-health">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Health Suggestions</h1>
+            <p class="page-subtitle">AI-powered health insights based on your data</p>
+          </div>
+        </div>
+
+        <div class="card-grid" id="health-suggestions">
+          <div class="loading-overlay"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+      <!-- ==================== AUDIT LOG TAB ==================== -->
+      <div class="tab-content" id="tab-audit">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Audit Log</h1>
+            <p class="page-subtitle">Track who accessed your data and when</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Action</th>
+                  <th>Details</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="audit-log-body">
+                <tr><td colspan="4" class="text-center text-muted">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Upload Record Modal -->
+  <div class="modal-overlay" id="upload-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Upload Medical Record</h3>
+        <button class="modal-close" onclick="closeModal('upload-modal')">✕</button>
+      </div>
+      <form id="upload-form" onsubmit="submitUpload(event)">
+        <div class="form-group">
+          <label class="form-label" for="upload-category">Category</label>
+          <select class="form-select" id="upload-category" required>
+            <option value="">Select category</option>
+            <option value="lab-report">Lab Report</option>
+            <option value="prescription">Prescription</option>
+            <option value="imaging">Imaging</option>
+            <option value="discharge-summary">Discharge Summary</option>
+            <option value="clinical-note">Clinical Note</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="upload-description">Description</label>
+          <textarea class="form-textarea" id="upload-description" placeholder="Describe the medical record..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="upload-filename">File Name (PDF)</label>
+          <input class="form-input" type="text" id="upload-filename" placeholder="report.pdf" required>
+        </div>
+
+        <!-- Observation fields -->
+        <div class="card-header" style="margin-top:1rem;">
+          <h4 class="card-title">Add Observation (Optional)</h4>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="obs-type">Observation Type</label>
+            <input class="form-input" type="text" id="obs-type" placeholder="e.g., Blood Pressure">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="obs-value">Value</label>
+            <input class="form-input" type="text" id="obs-value" placeholder="e.g., 120/80">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="obs-unit">Unit</label>
+          <input class="form-input" type="text" id="obs-unit" placeholder="e.g., mmHg">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block mt-lg">Upload Record</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Grant Consent Modal -->
+  <div class="modal-overlay" id="consent-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Grant Access Consent</h3>
+        <button class="modal-close" onclick="closeModal('consent-modal')">✕</button>
+      </div>
+      <form id="consent-form" onsubmit="submitConsent(event)">
+        <div class="form-group">
+          <label class="form-label" for="consent-email">Recipient Email (Doctor or Insurer)</label>
+          <input class="form-input" type="email" id="consent-email" placeholder="doctor@hospital.com" required>
+          <input type="hidden" id="consent-granted-to-id" value="">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Data Types to Share</label>
+          <div class="flex flex-col gap-sm">
+            <label class="form-check"><input type="checkbox" value="All" checked> All Data</label>
+            <label class="form-check"><input type="checkbox" value="Patient"> Patient Profile</label>
+            <label class="form-check"><input type="checkbox" value="Observation"> Observations</label>
+            <label class="form-check"><input type="checkbox" value="MedicationRequest"> Medications</label>
+            <label class="form-check"><input type="checkbox" value="DocumentReference"> Documents</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="consent-purpose">Purpose</label>
+          <select class="form-select" id="consent-purpose" required>
+            <option value="">Select purpose</option>
+            <option value="treatment">Treatment</option>
+            <option value="payment">Payment</option>
+            <option value="insurance-claim">Insurance Claim</option>
+            <option value="research">Research</option>
+            <option value="emergency">Emergency</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="consent-end-date">Consent Valid Until</label>
+          <input class="form-input" type="date" id="consent-end-date" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block mt-lg">Grant Consent</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/patient.js"></script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Insurance Dashboard — Verify claims and view authorized patient data.">
+  <title>HealthBridge — Insurance Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Mobile Menu Button -->
+  <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
+
+  <div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">🏥</div>
+        <div class="sidebar-logo-text">
+          HealthBridge
+          <span>Insurance Portal</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-item active" data-tab="tab-overview" onclick="switchTab(this)">
+          <span class="nav-icon">📊</span> Overview
+        </div>
+        <div class="nav-item" data-tab="tab-claims" onclick="switchTab(this)">
+          <span class="nav-icon">🔍</span> Verify Claims
+        </div>
+        <div class="nav-item" data-tab="tab-consents" onclick="switchTab(this)">
+          <span class="nav-icon">🔐</span> My Access
+        </div>
+        <div class="nav-item" data-tab="tab-patient-data" onclick="switchTab(this)">
+          <span class="nav-icon">📁</span> Patient Records
+        </div>
+        <div class="nav-item" data-tab="tab-notifications" onclick="switchTab(this)" style="position:relative;">
+          <span class="nav-icon">🔔</span> Notifications
+          <span class="notification-badge" id="notification-badge" style="display:none;position:static;margin-left:auto;">0</span>
+        </div>
+        <div class="nav-item" data-tab="tab-audit" onclick="switchTab(this)">
+          <span class="nav-icon">📋</span> Audit Log
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar" id="user-avatar">?</div>
+          <div>
+            <div class="user-name" id="user-name">Loading...</div>
+            <div class="user-role" id="user-role">Insurance</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm btn-block mt-md" onclick="logout()">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- ==================== OVERVIEW TAB ==================== -->
+      <div class="tab-content active" id="tab-overview">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Insurance Dashboard</h1>
+            <p class="page-subtitle">Verify claims and access authorized patient data.</p>
+          </div>
+        </div>
+
+        <div class="card-grid stagger">
+          <div class="stat-card">
+            <div class="stat-icon green">🔐</div>
+            <div>
+              <div class="stat-value" id="stat-access">—</div>
+              <div class="stat-label">Active Accesses</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon orange">🔔</div>
+            <div>
+              <div class="stat-value" id="stat-notifications">—</div>
+              <div class="stat-label">Unread Notifications</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon blue">📋</div>
+            <div>
+              <div class="stat-value" id="stat-claims">—</div>
+              <div class="stat-label">Claims Reviewed</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== VERIFY CLAIMS TAB ==================== -->
+      <div class="tab-content" id="tab-claims">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Verify Claims</h1>
+            <p class="page-subtitle">Search for patients to verify insurance claims.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="form-group">
+            <label class="form-label" for="patient-search">Search Patient by Name or Email</label>
+            <input class="form-input" type="text" id="patient-search" placeholder="Start typing to search..." oninput="debounceSearch(this.value)">
+          </div>
+          <div id="search-results"></div>
+        </div>
+
+        <div class="card mt-lg hidden" id="request-access-card">
+          <div class="card-header">
+            <h3 class="card-title">Request Access for Claims Verification</h3>
+          </div>
+          <form id="request-form" onsubmit="submitAccessRequest(event)">
+            <div class="form-group">
+              <label class="form-label">Patient</label>
+              <input class="form-input" type="text" id="request-patient-name" readonly>
+              <input type="hidden" id="request-patient-email">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="request-purpose">Purpose</label>
+              <select class="form-select" id="request-purpose" required>
+                <option value="">Select purpose</option>
+                <option value="insurance-claim">Insurance Claim Verification</option>
+                <option value="payment">Payment Processing</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Send Request</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- ==================== MY ACCESS TAB ==================== -->
+      <div class="tab-content" id="tab-consents">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">My Access Rights</h1>
+            <p class="page-subtitle">Patients who have authorized data sharing.</p>
+          </div>
+        </div>
+        <div id="received-consents">
+          <div class="loading-overlay"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+      <!-- ==================== PATIENT RECORDS TAB ==================== -->
+      <div class="tab-content" id="tab-patient-data">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Patient Records</h1>
+            <p class="page-subtitle">View authorized patient data for claims processing.</p>
+          </div>
+        </div>
+        <div class="card mb-lg">
+          <div class="form-group">
+            <label class="form-label">Select an authorized patient:</label>
+            <select class="form-select" id="view-patient-select" onchange="viewPatientRecords(this.value)">
+              <option value="">Select patient...</option>
+            </select>
+          </div>
+        </div>
+        <div id="patient-records-view"></div>
+      </div>
+
+      <!-- ==================== NOTIFICATIONS TAB ==================== -->
+      <div class="tab-content" id="tab-notifications">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Notifications</h1>
+            <p class="page-subtitle">Stay updated on access grants.</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="markAllRead()">Mark All Read</button>
+        </div>
+        <div class="card">
+          <div id="notifications-list" class="stagger">
+            <div class="loading-overlay"><div class="spinner"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== AUDIT LOG TAB ==================== -->
+      <div class="tab-content" id="tab-audit">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Audit Log</h1>
+            <p class="page-subtitle">Your data access history.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr><th>Action</th><th>Patient</th><th>Details</th><th>Timestamp</th></tr>
+              </thead>
+              <tbody id="audit-log-body">
+                <tr><td colspan="4" class="text-center text-muted">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/insurance.js"></script>
+</body>
+</html>
