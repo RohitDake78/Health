@@ -2,7 +2,7 @@
 // API Utility — Fetch wrapper with JWT injection
 // ============================================
 
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = 'https://your-backend-app-name.onrender.com/api';
 
 /**
  * Get the stored JWT token
