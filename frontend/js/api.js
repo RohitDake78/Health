@@ -240,3 +240,76 @@ function initTabs() {
     });
   });
 }
+
+// ============================================
+// Theme Toggle System (Light / Dark mode)
+// ============================================
+
+/**
+ * Apply theme immediately on page load (before DOMContentLoaded)
+ * to prevent flash of wrong theme.
+ */
+(function applyStoredTheme() {
+  const stored = localStorage.getItem('theme');
+  if (stored === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
+})();
+
+/**
+ * Get the current theme
+ */
+function getCurrentTheme() {
+  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+}
+
+/**
+ * Toggle between light and dark themes
+ */
+function toggleTheme() {
+  const isDark = getCurrentTheme() === 'dark';
+
+  if (isDark) {
+    document.documentElement.removeAttribute('data-theme');
+    localStorage.setItem('theme', 'light');
+  } else {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    localStorage.setItem('theme', 'dark');
+  }
+
+  // Update all toggle switch visuals on the page
+  updateToggleIcons();
+}
+
+/**
+ * Update the toggle icon/label to reflect current theme
+ */
+function updateToggleIcons() {
+  const isDark = getCurrentTheme() === 'dark';
+  document.querySelectorAll('.theme-toggle-icon').forEach(el => {
+    el.textContent = isDark ? '🌙' : '☀️';
+  });
+  document.querySelectorAll('.theme-toggle-label').forEach(el => {
+    el.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+  });
+}
+
+/**
+ * Initialize theme toggles on the page.
+ * Call this after DOM is ready.
+ */
+function initThemeToggle() {
+  // Set initial icon state
+  updateToggleIcons();
+
+  // Bind click handlers to all toggle switches
+  document.querySelectorAll('.theme-toggle').forEach(toggle => {
+    toggle.addEventListener('click', toggleTheme);
+  });
+}
+
+// Auto-init theme toggle when DOM is ready
+document.addEventListener('DOMContentLoaded', initThemeToggle);
+

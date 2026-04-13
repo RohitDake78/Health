@@ -11,12 +11,19 @@
 
   <div class="auth-container">
     <div class="auth-card">
+      <!-- Hospital Color Strip -->
+      <div class="auth-logo-strip" style="margin-bottom:1.5rem;">
+        <div class="auth-logo-bar red"></div>
+        <div class="auth-logo-bar white"></div>
+        <div class="auth-logo-bar green"></div>
+      </div>
+
       <!-- Logo -->
       <div class="text-center mb-lg">
         <div style="display:inline-flex;align-items:center;gap:12px;margin-bottom:12px;">
-          <div class="sidebar-logo-icon" style="width:52px;height:52px;font-size:1.75rem;">🏥</div>
+          <div class="hospital-cross"></div>
           <div>
-            <h1 style="font-size:1.5rem;margin:0;background:var(--gradient-primary);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">HealthBridge</h1>
+            <h1 style="font-size:1.5rem;margin:0;color:var(--primary-700);">HealthBridge</h1>
             <p style="font-size:0.75rem;color:var(--text-muted);margin:0;">FHIR-Powered Interoperability</p>
           </div>
         </div>
@@ -98,9 +105,13 @@
         <button type="submit" class="btn btn-primary btn-block btn-lg" id="signup-submit-btn">Create Account</button>
       </form>
 
-      <!-- Footer -->
-      <div class="text-center mt-lg">
-        <p class="text-muted text-sm">Protected by FHIR standards & end-to-end encryption</p>
+      <!-- Theme Toggle -->
+      <div class="flex items-center justify-between mt-lg" style="padding-top:1rem;border-top:1px solid var(--border-primary);">
+        <p class="text-muted text-sm" style="margin:0;">Protected by FHIR standards</p>
+        <div class="theme-toggle" style="padding:0.25rem 0.5rem;">
+          <span class="theme-toggle-icon">☀️</span>
+          <div class="theme-toggle-track"><div class="theme-toggle-thumb"></div></div>
+        </div>
       </div>
     </div>
   </div>
